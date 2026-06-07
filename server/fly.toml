@@ -1,0 +1,36 @@
+app = "holler-server"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "3001"
+  SOCKET_PORT = "3002"
+  NODE_ENV = "production"
+
+[[services]]
+  internal_port = 3001
+  protocol = "tcp"
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+[[services]]
+  internal_port = 3002
+  protocol = "tcp"
+  [[services.ports]]
+    port = 3002
+
+[checks]
+  [checks.health]
+    grace_period = "5s"
+    interval = "15s"
+    method = "get"
+    path = "/health"
+    port = 3001
+    protocol = "http"
+    timeout = "2s"
